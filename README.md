@@ -1,8 +1,4 @@
-<p align="center"><img src="docs/assets/authosec.svg" width="68" height="68" alt="AUTHOSEC logo"></p>
-
-# AUTHOSEC
-
-**Monitor failed SSH logins and file changes on a single Linux host.**
+![AUTHOSEC — SSH login alerts and file integrity monitoring](docs/assets/banner.png)
 
 ![Linux](https://img.shields.io/badge/Linux-systemd-19211d)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791)

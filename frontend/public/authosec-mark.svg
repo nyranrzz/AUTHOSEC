@@ -1,6 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title">
-  <title id="title">AUTHOSEC split A</title>
-  <path fill="#B8F56A" d="M21 4h8L12 39H3z"/>
-  <path fill="#71D8B1" d="m30 12 15 27H34l-8-15z"/>
-  <path fill="#B8F56A" d="M19 32h9l4 7H15z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="a" x1="8" y1="60" x2="42" y2="4" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8BDD3F"/>
+      <stop offset=".55" stop-color="#B9F26B"/>
+      <stop offset="1" stop-color="#E0FFAD"/>
+    </linearGradient>
+    <linearGradient id="b" x1="44" y1="24" x2="62" y2="59" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A7F7E2"/>
+      <stop offset=".5" stop-color="#5FE0C0"/>
+      <stop offset="1" stop-color="#2FA88F"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#07100b"/>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="#B9F26B" stroke-opacity=".22"/>
+  <path d="M32.2 5.5h10.4L20.6 58.5H4.5L32.2 5.5Z" fill="url(#a)"/>
+  <path d="M26 58.5 32.8 41h7.2l6.2 17.5H26Z" fill="url(#a)"/>
+  <path d="M43.2 24h8.6l9 34.5H47.2L43.2 24Z" fill="url(#b)"/>
 </svg>
