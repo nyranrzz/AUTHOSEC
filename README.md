@@ -1,12 +1,20 @@
-<p align="center"><img src="docs/assets/authosec.svg" width="68" height="68" alt="AUTHOSEC split A logo"></p>
+<p align="center"><img src="docs/assets/authosec.svg" width="68" height="68" alt="AUTHOSEC logo"></p>
 
 # AUTHOSEC
 
-**A local Linux security monitor for SSH login bursts and file integrity.** Created by Nuran.
+**Monitor failed SSH logins and file changes on a single Linux host.**
 
-AUTHOSEC helps you answer two questions about a Linux host: *Which sign-in attempts triggered this alert?* and *Which monitored file changed?* Open an alert to inspect its evidence, or follow file events as they arrive. Investigation and response remain under the operator’s control.
+![Linux](https://img.shields.io/badge/Linux-systemd-19211d)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791)
+![API](https://img.shields.io/badge/API-FastAPI-00796b)
+![Console](https://img.shields.io/badge/Console-React%20%2B%20TypeScript-245878)
+[![License](https://img.shields.io/badge/License-MIT-b8f56a)](LICENSE)
 
-![AUTHOSEC console with synthetic SSH alerts and file events](docs/assets/console.png)
+AUTHOSEC groups failed SSH logins into alerts and keeps the five events that triggered each one. Open an alert to see which accounts were targeted, where the attempts came from and when they happened. The same console tracks changes to files in a directory you choose.
+
+[Quick start](#quick-start) · [Installation](docs/INSTALL.md) · [Operator guide](docs/OPERATOR-GUIDE.md) · [Verification](#verification) · [Security](SECURITY.md)
+
+![AUTHOSEC console showing SSH alerts and file changes](docs/assets/console.png)
 
 ## What it does
 
@@ -24,54 +32,70 @@ AUTHOSEC helps you answer two questions about a Linux host: *Which sign-in attem
 
 Both screenshots use synthetic records. The addresses shown are examples.
 
-## Architecture and stack
+For example, five failures at 0, 10, 20, 30 and 60 seconds from one IP on one host cross the threshold. Replaying the same journal entries does not create another alert. The [SQL test](backend/tests/sql/verify_ssh_alert_storage.sql) checks this boundary and the order of the evidence. The operator decides how to respond.
 
-| Layer | Implementation |
-| --- | --- |
-| Collection | Linux systemd journal, OpenSSH logs, Python collectors and systemd timers |
-| Detection and storage | PostgreSQL 17, SQL detection rules, ordered evidence and file-change history |
-| API | Python, FastAPI, psycopg 3, Uvicorn and WebSockets |
-| Console | React, TypeScript and Vite; Lucide icons, a Three.js wire illustration and locally bundled fonts |
-| Verification | pytest, PostgreSQL integration checks, frontend build and a local end-to-end check |
+## How it works
 
-The SSH collector reads journal entries and uses their cursors to identify events. The file monitor periodically scans the configured directory. Both write to PostgreSQL. The console reads through the local API. A file changed and restored between two scans can go unobserved.
-
-## Install and run
-
-Use a **local Kali Linux host** for the documented setup. Have Python with venv support, Node.js 24 with npm, Git, OpenSSH, systemd and Docker available.
-
-1. On this repository’s GitHub page, use **Code → HTTPS** to copy the clone URL. Clone into the project location expected by the supplied user timer.
-
-   ```bash
-   mkdir -p "$HOME/Projects"
-   read -r -p "Repository HTTPS URL: " repo_url
-   git clone -- "$repo_url" "$HOME/Projects/AUTHOSEC"
-   cd "$HOME/Projects/AUTHOSEC"
-   ```
-
-2. Follow [First installation](docs/INSTALL.md) to install dependencies, provision PostgreSQL, configure the application role and install the timers.
-3. Start the API and console in separate terminals. Open **http://127.0.0.1:5173**. API documentation is available at **http://127.0.0.1:8000/docs**.
-
-   ```bash
-   # Terminal 1 — project root
-   export PGPASSFILE="$HOME/.config/authosec/app.pgpass"
-   AUTHOSEC_EVENT_SOURCE=postgres .venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
-   ```
-   ```bash
-   # Terminal 2 — project root
-   cd frontend
-   npm run dev
-   ```
-
-## Verify the installation
-
-With both servers and both timers running, execute this from the project root:
-
-```bash
-bash deploy/verify-local.sh
+```mermaid
+flowchart TD
+    J[OpenSSH journal] --> C[Python collector]
+    D[Watched directory] --> F[SHA-256 baseline comparison]
+    C -->|SSH events| P[(PostgreSQL 17)]
+    F -->|File changes| P
+    P -->|Commit notifications| A[FastAPI]
+    A -->|WebSocket updates| U[React console]
+    U -->|REST requests| A
+    A -->|Read evidence and history| P
 ```
 
-Expected final line: `AUTHOSEC LOCAL MVP: PASS`. The check creates one small test file in the watched directory. To examine the detection rule in isolation, use `backend/tests/sql/verify_ssh_alert_storage.sql`; its fixtures are rolled back.
+Two systemd timers run the collector and file monitor. The collector uses journal cursors to recognize records it has already imported. The file monitor compares snapshots, so a change that is undone between scans can go undetected.
+
+After a transaction commits, the API forwards a notification over WebSocket. The console requests fresh data through REST and keeps the current file filter.
+
+## Quick start
+
+The documented setup uses Kali Linux, Python with venv, Node.js 24, npm, Docker, Git, OpenSSH and systemd. The user timer expects the following checkout path.
+
+```bash
+mkdir -p "$HOME/Projects"
+git clone https://github.com/nyranrzz/AUTHOSEC.git "$HOME/Projects/AUTHOSEC"
+cd "$HOME/Projects/AUTHOSEC"
+```
+
+**Try it with synthetic events.** Install the [dependencies](docs/INSTALL.md#1-dependencies), then run the isolated test below. It uses a temporary PostgreSQL 17 container and removes it on exit. No local journal access or timer installation is required.
+
+```bash
+bash deploy/verify-clean.sh
+```
+
+**Monitor your own host.** Complete the [installation guide](docs/INSTALL.md) to configure the database, credentials and timers. Start the API and console in separate terminals from the repository root.
+
+```bash
+# Terminal 1
+export PGPASSFILE="$HOME/.config/authosec/app.pgpass"
+AUTHOSEC_EVENT_SOURCE=postgres .venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+```bash
+# Terminal 2 — project root
+cd frontend
+npm run dev
+```
+
+Open the [console](http://127.0.0.1:5173) or explore the [API documentation](http://127.0.0.1:8000/docs).
+
+## Verification
+
+Results from the December 2026 release candidate on Kali Linux. Run these checks from the repository root.
+
+| Check | Command | Recorded result |
+| --- | --- | --- |
+| PostgreSQL 17 and backend | `bash deploy/verify-clean.sh` | 36 tests passed. Synthetic collection, replay, both notification channels, alert details and file filtering passed. |
+| CSV and print behavior | `(cd frontend && npm test)` | 3 tests passed, including cleanup after a print error. |
+| TypeScript and production bundle | `(cd frontend && npm run build)` | Build completed. |
+
+For a visual check, open an alert and select **Print / PDF**. The preview should contain five evidence rows and omit the dashboard controls.
+
+With both servers and timers running, `bash deploy/verify-local.sh` checks the installed system. It creates a small file in the watched directory. A successful run ends with `AUTHOSEC LOCAL MVP: PASS`.
 
 ## Repository guide
 
@@ -91,24 +115,6 @@ The documented setup binds the API, dashboard and database port to loopback. The
 
 [Operator guide](docs/OPERATOR-GUIDE.md) · [Security reporting](SECURITY.md)
 
-## Verify a fresh installation
-
-After installing the [dependencies](docs/INSTALL.md), run
-`bash deploy/verify-clean.sh` for a disposable PostgreSQL 17 test.
-It checks the application login, migrations and detection rule, then sends
-synthetic SSH and file events through the API and WebSocket listener.
-It does not require access to your journal or installed systemd timers.
-
-[Frontend dependency notices](frontend/public/THIRD-PARTY-NOTICES.txt)
-
 ## License
 
-AUTHOSEC is available under the [MIT License](LICENSE). Third-party components retain their own licenses.
-
-### Report export checks
-
-Run `cd frontend && npm test` after `npm ci`. The tests check CSV row order,
-quoting and spreadsheet-safe text. They also simulate printing and verify that
-the dashboard title is restored on success or error. For a visual check, open
-an alert, choose **Print / PDF** and confirm the preview contains the selected
-alert and its five evidence rows without the dashboard controls.
+Created by Nuran. AUTHOSEC is available under the [MIT License](LICENSE). See the [frontend dependency notices](frontend/public/THIRD-PARTY-NOTICES.txt) for third-party licenses.
