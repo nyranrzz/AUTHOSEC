@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the AUTHOSEC SSH collector every minute
+
+[Timer]
+OnActiveSec=5s
+OnUnitInactiveSec=60s
+AccuracySec=1s
+Unit=authosec-collector.service
+
+[Install]
+WantedBy=timers.target

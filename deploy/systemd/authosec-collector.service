@@ -1,0 +1,18 @@
+[Unit]
+Description=Import new SSH journal events into AUTHOSEC
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=@SERVICE_USER@
+SupplementaryGroups=systemd-journal
+WorkingDirectory=@PROJECT_ROOT@
+Environment=AUTHOSEC_JOURNAL_DIRECT=1
+Environment=PGPASSFILE=@PGPASSFILE@
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=@PROJECT_ROOT@/.venv/bin/python -m backend.app.collectors.sync_journal
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes

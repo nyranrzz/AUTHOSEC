@@ -1,0 +1,10 @@
+[Unit]
+Description=Record AUTHOSEC file integrity changes
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Projects/AUTHOSEC
+Environment="PGPASSFILE=%h/.config/authosec/app.pgpass"
+ExecStart="%h/Projects/AUTHOSEC/.venv/bin/python" -m backend.tools.fim_history record "%h/.local/share/authosec/fim/watch" "%h/.local/state/authosec/fim/baseline.json"
+UMask=0077
+NoNewPrivileges=yes

@@ -1,0 +1,6 @@
+2026-12-07T14:20:00Z kali sshd[101]: Failed password for demo from 192.0.2.10 port 51001 ssh2
+2026-12-07T14:20:10Z kali sshd[102]: Failed password for demo from 192.0.2.10 port 51002 ssh2
+2026-12-07T14:20:20Z kali sshd[103]: Failed password for demo from 192.0.2.10 port 51003 ssh2
+2026-12-07T14:20:30Z kali sshd[104]: Accepted publickey for demo from 192.0.2.10 port 51004 ssh2
+2026-12-07T14:20:45Z kali sshd[105]: Failed password for demo from 192.0.2.10 port 51005 ssh2
+2026-12-07T14:21:00Z kali sshd[106]: Failed password for demo from 192.0.2.10 port 51006 ssh2

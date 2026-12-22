@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodically check AUTHOSEC file integrity
+
+[Timer]
+OnActiveSec=3s
+OnUnitInactiveSec=30s
+AccuracySec=1s
+Unit=authosec-fim.service
+
+[Install]
+WantedBy=timers.target
