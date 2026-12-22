@@ -43,9 +43,10 @@ export function exportAlertCsv(alert: Alert) {
 export function printAlert(section: HTMLElement, id: number) {
   // Keep a snapshot while live updates continue in the dashboard.
   const report = section.cloneNode(true) as HTMLElement
+  report.removeAttribute("id")
   report.className = "print-report"
   report.querySelector(".report-actions")?.remove()
-  report.querySelector("[id]")?.removeAttribute("id")
+  report.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"))
   report.removeAttribute("aria-labelledby")
   const brand = document.createElement("p")
   brand.textContent = "AUTHOSEC · SSH incident report"

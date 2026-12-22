@@ -104,3 +104,11 @@ It does not require access to your journal or installed systemd timers.
 ## License
 
 AUTHOSEC is available under the [MIT License](LICENSE). Third-party components retain their own licenses.
+
+### Report export checks
+
+Run `cd frontend && npm test` after `npm ci`. The tests check CSV row order,
+quoting and spreadsheet-safe text. They also simulate printing and verify that
+the dashboard title is restored on success or error. For a visual check, open
+an alert, choose **Print / PDF** and confirm the preview contains the selected
+alert and its five evidence rows without the dashboard controls.

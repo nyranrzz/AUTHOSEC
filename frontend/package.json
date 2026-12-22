@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "test": "tsc src/alertReport.ts --target es2022 --module esnext --skipLibCheck --outDir .test-build && node tests/exports.test.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build"
   },
